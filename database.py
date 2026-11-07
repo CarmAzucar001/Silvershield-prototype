@@ -1,5 +1,6 @@
 import secrets
 import sqlite3
+from db_connection import connect as db_connect, using_postgres
 from werkzeug.security import generate_password_hash
 
 DB_PATH = 'silvershieldDatabase.db'
@@ -113,7 +114,11 @@ def _ensure_test_user(cursor):
 
 
 def init_database():
-    connect = sqlite3.connect(DB_PATH)
+    if using_postgres():
+        from db_connection import initialize_postgres
+        initialize_postgres()
+        return
+    connect = db_connect(DB_PATH)
     cursor = connect.cursor()
 
     cursor.execute('''CREATE TABLE IF NOT EXISTS users (
@@ -436,39 +441,33 @@ def init_database():
 
 
 def create_guest_session(consent_granted):
-    """Insert one guest visit. The guest id is used as the session username."""
-    connect = sqlite3.connect(DB_PATH)
-    cursor = connect.cursor()
-    try:
+    """Create an anonymous, consented participant record without contact details."""
+    if not consent_granted:
+        raise ValueError("Guest consent is required")
+
+    with db_connect(DB_PATH) as connect:
+        cursor = connect.cursor()
         for _ in range(5):
-            guest_id = "guest_" + secrets.token_hex(4)
-            try:
-                cursor.execute(
-                    "INSERT INTO guest_sessions (guest_id, consent_granted) VALUES (?, ?)",
-                    (guest_id, 1 if consent_granted else 0),
-                )
-                connect.commit()
+            guest_id = "guest_" + secrets.token_hex(8)
+            cursor.execute(
+                "INSERT INTO guest_sessions (guest_id, consent_granted) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                (guest_id, True),
+            )
+            if cursor.rowcount:
                 return guest_id
-            except sqlite3.IntegrityError:
-                continue
-        raise RuntimeError("Could not create a unique guest id")
-    finally:
-        connect.close()
+
+    raise RuntimeError("Could not create a unique guest id")
 
 
 def is_guest_username(username):
     if not username:
         return False
-    connect = sqlite3.connect(DB_PATH)
-    cursor = connect.cursor()
-    try:
-        cursor.execute(
-            "SELECT 1 FROM guest_sessions WHERE guest_id = ?",
-            (username,),
-        )
-        return cursor.fetchone() is not None
-    finally:
-        connect.close()
+
+    with db_connect(DB_PATH) as connect:
+        row = connect.execute(
+            "SELECT 1 FROM guest_sessions WHERE guest_id = ?", (username,)
+        ).fetchone()
+    return row is not None
 
 
 if __name__ == '__main__':
