@@ -314,18 +314,22 @@ async function finishRoleplaySession(node) {
         score = 100;
         behaviorPattern = "safe_decision";
         criticalIndicatorsFound = criticalIndicatorsTotal;
+        document.body.classList.add('best-choice');
     } else if (node.title.toLowerCase().includes("better")) {
         score = 70;
         behaviorPattern = "recovered_after_risk";
         criticalIndicatorsFound = Math.max(1, criticalIndicatorsTotal - 1);
+        document.body.classList.add('better-choice');
     } else if (node.title.toLowerCase().includes("risky")) {
         score = 45;
         behaviorPattern = "uncertain";
         criticalIndicatorsFound = Math.max(1, criticalIndicatorsTotal - 2);
+        document.body.classList.add('risky-choice');
     } else if (node.title.toLowerCase().includes("unsafe")) {
         score = 20;
         behaviorPattern = "high_risk";
         criticalIndicatorsFound = 0;
+        document.body.classList.add('unsafe-choice');
     }
 
     await postJSON("/phone-roleplay/finish-session", {
@@ -481,5 +485,6 @@ restartBtn.addEventListener("click", async () => {
         await logRoleplayEvent("restart_clicked", currentScenarioKey);
         await startRoleplaySession(currentScenarioKey);
         renderNode(currentScenario.start);
+        document.body.classList.remove('best-choice', 'better-choice', 'risky-choice', 'unsafe-choice');
     }
 });

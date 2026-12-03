@@ -16,6 +16,9 @@
     --button-secondary: #6B7280;
     --focus: #EA580C;
     --shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    --recovered: #18ac4e;
+    --risky: #e05915;
+    --unsafe: #B91C1C;
 }
 
 * {
@@ -230,6 +233,34 @@ body {
     font-size: 20px;
     color: var(--text-primary);
     line-height: 1.65;
+}
+
+body.best-choice .messageBox {
+    border-color: var(--safe);
+    color: var(--safe);
+    font-size: 350%;
+    font-weight: 700;
+}
+
+body.better-choice .messageBox {
+    border-color: var(--recovered);
+    color: var(--recovered);
+    font-size: 350%;
+    font-weight: 700;
+}
+
+body.risky-choice .messageBox {
+    border-color: var(--risky);
+    color: var(--risky);
+    font-size: 330%;
+    font-weight: 700;
+}
+
+body.unsafe-choice .messageBox {
+    border-color: var(--unsafe);
+    color: var(--unsafe);
+    font-size: 300%;
+    font-weight: 700;
 }
 
 .message-audio-control {
