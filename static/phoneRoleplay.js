@@ -311,25 +311,29 @@ async function finishRoleplaySession(node) {
     let behaviorPattern = "uncertain";
 
     if (node.title.toLowerCase().includes("best")) {
+        document.body.classList.add('best-choice');
         score = 100;
         behaviorPattern = "safe_decision";
         criticalIndicatorsFound = criticalIndicatorsTotal;
-        document.body.classList.add('best-choice');
+        //document.body.classList.add('best-choice');
     } else if (node.title.toLowerCase().includes("better")) {
+        document.body.classList.add('better-choice');
         score = 70;
         behaviorPattern = "recovered_after_risk";
         criticalIndicatorsFound = Math.max(1, criticalIndicatorsTotal - 1);
-        document.body.classList.add('better-choice');
+        //document.body.classList.add('better-choice');
     } else if (node.title.toLowerCase().includes("risky")) {
+        document.body.classList.add('risky-choice');
         score = 45;
         behaviorPattern = "uncertain";
         criticalIndicatorsFound = Math.max(1, criticalIndicatorsTotal - 2);
-        document.body.classList.add('risky-choice');
+        //document.body.classList.add('risky-choice');
     } else if (node.title.toLowerCase().includes("unsafe")) {
+        document.body.classList.add('unsafe-choice');
         score = 20;
         behaviorPattern = "high_risk";
         criticalIndicatorsFound = 0;
-        document.body.classList.add('unsafe-choice');
+        //document.body.classList.add('unsafe-choice');
     }
 
     await postJSON("/phone-roleplay/finish-session", {
