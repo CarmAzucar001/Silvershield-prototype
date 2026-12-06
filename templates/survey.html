@@ -14,6 +14,7 @@
     <h1>SilverShield</h1>
 
     <div class="loginRegisterButtons">
+      <a class="postSurveyLink" href="{{ url_for('post_survey') }}">{{ _('Post survey') }}</a>
       <div class="languageDropdown">
         <button class="dropbtn">{{ _('Language') }}</button>
         <div class="dropdownContent">
@@ -348,14 +349,14 @@
         });
       }
 
-      function validateCurrentPage() {
+      function validatePage(pageIndex) {
         const pages = getPages();
-        const page = pages[currentPage];
+        const page = pages[pageIndex];
         let valid = true;
         pageValidationMessage = '';
 
         // Special validation for consent page
-        if (currentPage === 0 && document.getElementById('consentPage')) {
+        if (pageIndex === 0 && document.getElementById('consentPage')) {
           const consentResponse = checkConsentResponse();
           if (consentResponse === null) {
             return false; // Consent not answered
@@ -402,6 +403,19 @@
         return valid;
       }
 
+      function validateCurrentPage() {
+        return validatePage(currentPage);
+      }
+
+      function showPage(pageIndex) {
+        const pages = getPages();
+        pages[currentPage].classList.remove('active');
+        currentPage = pageIndex;
+        pages[currentPage].classList.add('active');
+        updateNav();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       function surveyNav(direction) {
         if (direction === 1 && !validateCurrentPage()) {
           const consentResponse = checkConsentResponse();
@@ -413,13 +427,8 @@
           return;
         }
 
-        const pages = getPages();
-        pages[currentPage].classList.remove('active');
-        currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, currentPage + direction));
-        pages[currentPage].classList.add('active');
-        updateNav();
+        showPage(Math.max(0, Math.min(TOTAL_PAGES - 1, currentPage + direction)));
         persistDraft();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function collectDraft() {
@@ -488,12 +497,6 @@
             }
           });
 
-          if (typeof draft.page === 'number') {
-            const pages = getPages();
-            pages.forEach(function(page) { page.classList.remove('active'); });
-            currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, draft.page));
-            pages[currentPage].classList.add('active');
-          }
         } catch (err) {
           // Ignore malformed draft values.
         }
@@ -510,10 +513,14 @@
           return;
         }
 
-        if (!validateCurrentPage()) {
-          e.preventDefault();
-          alert(I18N_REQUIRED_SUBMIT);
-          return;
+        const pages = getPages();
+        for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+          if (!validatePage(pageIndex)) {
+            e.preventDefault();
+            showPage(pageIndex);
+            alert(pageValidationMessage || I18N_REQUIRED_SUBMIT);
+            return;
+          }
         }
         persistDraft();
       });

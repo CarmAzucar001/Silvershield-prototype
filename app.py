@@ -657,14 +657,17 @@ def dashboard():
 def post_survey():
     username = session.get('username')
     if not username:
-        return redirect('/login')
+        if request.method == 'POST':
+            return redirect('/login')
+        try:
+            username = create_guest_session(True)
+        except Exception:
+            flash(_('Could not start a guest session.'), 'error')
+            return redirect('/login')
+        session['username'] = username
+        session['is_guest'] = True
 
     if _has_completed_survey(username, 'post_survey'):
-        return redirect('/dashboard')
-
-    all_module_training_complete, module_training_status = _all_modules_training_complete(username)
-    if not all_module_training_complete:
-        flash(_('Please complete all training modules before taking the post-training survey.'), 'info')
         return redirect('/dashboard')
 
     survey_model = build_survey_view_model(DB_PATH, username, 'post')

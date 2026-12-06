@@ -119,6 +119,21 @@
     display: inline-block;
 }
 
+a.postSurveyLink {
+    display: inline-block;
+    background-color: #17305d;
+    color: white;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.postSurveyLink:hover {
+    background-color: #24559a;
+}
+
 .dropbtn {
     background-color: #4CAF50; /* Green button */
     color: white;
