@@ -1264,3 +1264,10 @@
     font-size: 12px;
     padding: 6px 0 10px;
 }
+
+@media screen and (max-width: 500px) and (orientation: portrait) {
+    .phone {
+        width: 96%;
+    }
+    
+}
