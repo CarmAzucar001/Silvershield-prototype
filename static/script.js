@@ -591,7 +591,7 @@ async function analyzeChoice(choice) {
             return;
         }
 
-        alert(
+        alert(data.feedback.correctness === "correct" ? (mobileLabels.correct || "Correct!") : (mobileLabels.incorrect || "Incorrect") + "\n\n" +
             data.feedback.feedback +
             `\n\n(${currentFreePractice ? "Free Practice — not saved" : `${mobileLabels.currentDifficulty || "Current difficulty"}: ${data.difficulty_now}`})`
         );
