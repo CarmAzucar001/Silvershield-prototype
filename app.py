@@ -657,17 +657,14 @@ def dashboard():
 def post_survey():
     username = session.get('username')
     if not username:
-        if request.method == 'POST':
-            return redirect('/login')
-        try:
-            username = create_guest_session(True)
-        except Exception:
-            flash(_('Could not start a guest session.'), 'error')
-            return redirect('/login')
-        session['username'] = username
-        session['is_guest'] = True
+        return redirect('/login')
 
     if _has_completed_survey(username, 'post_survey'):
+        return redirect('/dashboard')
+
+    all_module_training_complete, module_training_status = _all_modules_training_complete(username)
+    if not all_module_training_complete:
+        flash(_('Please complete all training modules before taking the post-training survey.'), 'info')
         return redirect('/dashboard')
 
     survey_model = build_survey_view_model(DB_PATH, username, 'post')
@@ -2761,6 +2758,8 @@ The trainee selected: {choice.upper()} (SCAM vs NOT SCAM)
 - No commentary outside the JSON.
 - Use DOUBLE QUOTES.
 - Write feedback and clues in {output_language}.
+-Highlight key clues in the feedback, but do not include the word "clue" in the feedback.
+-Highlight key words in feedback using asterisks, e.g. *urgent*, *suspicious*, *unverified*.
 
 ### REQUIRED JSON OUTPUT ###
 {{
