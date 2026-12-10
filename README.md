@@ -15,7 +15,7 @@ Features
 - Learning dashboard with progress tracking, attempt history, and performance analytics
 - Pre-survey and post-survey flow to measure confidence and learning outcomes over time
 - Adaptive difficulty and feedback that respond to each user's choices
-- SQLite database for saving user progress, role-play sessions, and training results
+- Persistent database support for user accounts, guest sessions, surveys, training attempts, role-play sessions, and progress
 
 Getting Started - Local setup
 Prerequisies:
@@ -45,6 +45,7 @@ python app.py
 3. Render will use the included `render.yaml` blueprint automatically.
 4. Set the required environment variables in Render:
    - `SECRET_KEY`
+   - `DATABASE_URL` (Supabase PostgreSQL connection string)
    - `GROQ_KEY`
    - `TWILIO_ACCOUNT_SID`
    - `TWILIO_AUTH_TOKEN`
@@ -54,7 +55,7 @@ python app.py
    gunicorn app:app
    ```
 
-Note: this project currently uses SQLite, so database contents may reset on free hosting after redeploys or restarts.
+Local development uses SQLite. Render uses Supabase PostgreSQL when `DATABASE_URL` is configured; the app refuses to fall back to ephemeral SQLite on Render. See [DATA_STORAGE.md](DATA_STORAGE.md) for Supabase setup, SQLite migration, backups, and verification instructions. Never commit database credentials or participant exports.
 
 ## Automated Testing
 
