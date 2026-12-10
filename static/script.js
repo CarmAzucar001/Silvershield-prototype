@@ -183,7 +183,7 @@ const ScenarioEngine = {
         if (diffLabel) {
             diffLabel.innerText = currentFreePractice
                 ? "Free Practice — Level 10 (not saved)"
-                : `${mobileLabels.level || "Level"}: ${currentDifficulty}`;
+                : `${mobileLabels.level || "Level RAHHHHHHH"}: ${currentDifficulty}`;
         }
 
         // Record time scenario was displayed
@@ -591,11 +591,20 @@ async function analyzeChoice(choice) {
             return;
         }
 
-        alert(data.feedback.correctness === "correct" ? (mobileLabels.correct || "Correct!") : (mobileLabels.incorrect || "Incorrect") + "\n\n" +
-            data.feedback.feedback +
+
+        alert((data.feedback.correct ? (mobileLabels.correct || "Correct!") : (mobileLabels.incorrect || "Incorrect.")) +
+            `\n\n${data.feedback.feedback}` +
             `\n\n(${currentFreePractice ? "Free Practice — not saved" : `${mobileLabels.currentDifficulty || "Current difficulty"}: ${data.difficulty_now}`})`
         );
 
+
+       /*alert(
+            data.feedback.feedback +
+            `\n\n(${currentFreePractice ? "Free Practice — not saved" : `${mobileLabels.currentDifficulty || "Current difficulty"}: ${data.difficulty_now}`})`
+        );*/
+
+        
+        
         if (data.free_practice_available) {
             currentFreePractice = window.confirm(
                 "You completed Level 10. Continue with unlimited Free Practice? These answers will not be saved."
